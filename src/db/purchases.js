@@ -27,7 +27,7 @@ export function lineCost(line, product, supplier, settings) {
  * Devuelve { purchase, changes } donde changes son los productos cuyo costo cambió,
  * con el precio actual y el sugerido para que la persona decida.
  */
-export async function registerPurchase({ date, supplierId, lines, paid, dueDate, invoiceNumber, notes }) {
+export async function registerPurchase({ date, supplierId, lines, paid, dueDate, invoiceNumber, notes, addStock = true }) {
   if (!lines.length) throw new Error('La compra no tiene productos.');
   if (lines.some((l) => !(Number(l.qty) > 0))) throw new Error('Hay una línea con cantidad 0.');
 
@@ -65,7 +65,7 @@ export async function registerPurchase({ date, supplierId, lines, paid, dueDate,
     }
   }
 
-  const purchase = await savePurchase({ date, supplierId, items, paid, dueDate: paid ? null : dueDate || null, invoiceNumber, notes, source: 'manual' });
+  const purchase = await savePurchase({ date, supplierId, items, paid, dueDate: paid ? null : dueDate || null, invoiceNumber, notes, source: 'manual', addStock });
   return { purchase, changes };
 }
 

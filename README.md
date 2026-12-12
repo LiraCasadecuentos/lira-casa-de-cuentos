@@ -104,6 +104,7 @@ Cada venta guarda el precio y el costo **del momento en que se vendió**. Si des
 - Para los libros de editorial se carga el PVP y el descuento. Para el resto, el costo por unidad. El IVA se suma solo si el proveedor está marcado así.
 - Si un producto no existe todavía, se crea ahí mismo con **Crear producto nuevo**.
 - Al guardar, se suma al stock y se actualiza el costo. Si el costo cambió, la app pregunta si querés actualizar el precio de venta. Los precios fijados a mano, como el PVP de Atlantis, vienen sin tildar.
+- **"Estos productos ya están en el stock (no sumar)"**: marcala si cargaste las unidades a mano antes que la factura. La compra queda registrada, con su total, pero el stock no se suma otra vez.
 - **Se paga después (cuenta corriente)**: poné la fecha de vencimiento. El Inicio avisa cuando está por vencer o vencida. Desde la compra se marca como pagada.
 
 ---

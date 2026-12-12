@@ -82,6 +82,7 @@ export default function PurchaseNewPage() {
   const [paid, setPaid] = useState(true);
   const [dueDate, setDueDate] = useState('');
   const [notes, setNotes] = useState('');
+  const [alreadyInStock, setAlreadyInStock] = useState(false);
   const [creating, setCreating] = useState(null); // nombre propuesto para un producto nuevo
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -114,8 +115,8 @@ export default function PurchaseNewPage() {
     if (!paid && !dueDate) return setError('Poné la fecha de vencimiento, o marcala como pagada.');
     setSaving(true);
     try {
-      const { purchase, changes } = await registerPurchase({ date, supplierId, lines, paid, dueDate, invoiceNumber, notes });
-      toast('Compra guardada. Se sumó al stock.');
+      const { purchase, changes } = await registerPurchase({ date, supplierId, lines, paid, dueDate, invoiceNumber, notes, addStock: !alreadyInStock });
+      toast(alreadyInStock ? 'Compra guardada. El stock no se tocó.' : 'Compra guardada. Se sumó al stock.');
       if (changes.length) {
         // Los precios fijados a mano (por ejemplo, el PVP del proveedor) vienen sin tildar.
         setReview({ purchaseId: purchase.id, changes, chosen: Object.fromEntries(changes.map((c) => [c.productId, !c.manual && c.suggested !== c.price])) });
@@ -248,6 +249,14 @@ export default function PurchaseNewPage() {
         </Field>
         {!paid && <Field label="Vence el" help="Te avisamos en el Inicio cuando esté por vencer."><input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} /></Field>}
         <Field label="Notas (opcional)"><TextInput value={notes} onChange={setNotes} /></Field>
+        <Checkbox checked={alreadyInStock} onChange={setAlreadyInStock}>
+          Estos productos ya están en el stock (no sumar)
+        </Checkbox>
+        <p className="small muted" style={{ marginTop: 0 }}>
+          {alreadyInStock
+            ? 'La factura queda registrada en Compras, pero el stock no cambia.'
+            : 'Marcalo solo si ya cargaste estas unidades antes, a mano, para que no se cuenten dos veces.'}
+        </p>
       </div>
 
       {error && <Notice type="error">{error}</Notice>}

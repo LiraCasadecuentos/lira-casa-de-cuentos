@@ -216,11 +216,18 @@ export async function adjustStock(productId, currentStock, countedStock, note = 
  * Registra una compra y suma al stock.
  * items: [{ productId, qty, unitCost }]
  */
-export async function savePurchase({ date, supplierId, items, paid = true, dueDate = null, invoiceNumber = '', notes = '', source = 'manual' }) {
+/**
+ * Registra una compra y suma al stock.
+ * addStock = false: la mercadería ya estaba cargada en el stock (por ejemplo, los productos
+ * se cargaron a mano antes que la factura). La compra queda registrada pero no suma unidades.
+ */
+export async function savePurchase({ date, supplierId, items, paid = true, dueDate = null, invoiceNumber = '', notes = '', source = 'manual', addStock = true }) {
   const total = cents(items.reduce((s, i) => s + Number(i.qty) * Number(i.unitCost || 0), 0));
-  const purchase = await saveRecord('purchases', { date, supplierId, items, total, paid, dueDate, invoiceNumber, notes, source });
-  for (const item of items) {
-    await addStockMove({ productId: item.productId, qty: item.qty, type: MOVE_TYPES.PURCHASE, refId: purchase.id, date, note: 'Compra' });
+  const purchase = await saveRecord('purchases', { date, supplierId, items, total, paid, dueDate, invoiceNumber, notes, source, stockAdded: addStock });
+  if (addStock) {
+    for (const item of items) {
+      await addStockMove({ productId: item.productId, qty: item.qty, type: MOVE_TYPES.PURCHASE, refId: purchase.id, date, note: 'Compra' });
+    }
   }
   return purchase;
 }

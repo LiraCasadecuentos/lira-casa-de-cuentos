@@ -30,7 +30,7 @@ export default function PurchaseDetailPage() {
   async function onVoid() {
     const ok = await confirm({
       title: '¿Anular esta compra?',
-      message: 'Usalo solo si se cargó por error. Las unidades de esta compra se restan del stock. El costo de los productos no cambia (se corrige en cada ficha si hace falta).',
+      message: `Usalo solo si se cargó por error. ${purchase.stockAdded === false ? 'El stock no cambia, porque esta compra no lo había sumado.' : 'Las unidades de esta compra se restan del stock.'} El costo de los productos no cambia (se corrige en cada ficha si hace falta).`,
       confirmText: 'Sí, anular',
       danger: true,
     });
@@ -51,6 +51,7 @@ export default function PurchaseDetailPage() {
         <p><strong>Proveedor:</strong> {supplier ? <Link to={`/proveedores/${supplier.id}`}>{supplier.name}</Link> : 'Sin proveedor'}</p>
         {purchase.invoiceNumber && <p><strong>Factura:</strong> {purchase.invoiceNumber}</p>}
         <p><strong>Pago:</strong> <PaymentBadge purchase={purchase} /></p>
+        {purchase.stockAdded === false && <p className="small muted">Esta compra no sumó stock: los productos ya estaban cargados.</p>}
         {purchase.notes && <p><strong>Notas:</strong> {purchase.notes}</p>}
         <div className="row no-print">
           <button type="button" className="btn" onClick={onTogglePaid}>
